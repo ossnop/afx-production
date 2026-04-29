@@ -1,0 +1,90 @@
+version: 1
+status: active
+owner: cloudflare-authority
+mode: governance_first_bootstrap
+deployability: not_deployable_to_product_runtime
+authority_inputs:
+  - governance/architecture/DOMAIN_INTERACTION_MATRIX.yaml
+enforced_by:
+  - infra/cloudflare/queues/**
+
+queues:
+  - queue: job-dispatched
+    producers: [edge-api, scheduler-service]
+    consumers: [intake-service, decision-service, decision-worker]
+    message_types:
+      - type: intake_job
+        payload_schema: intake-job-payload
+      - type: decision_job
+        payload_schema: decision-job-payload
+    consumer_settings:
+      max_retries: 3
+      backoff: exponential
+      max_backoff_seconds: 300
+      dead_letter_queue: job-dlq
+
+  - queue: result-events
+    producers: [decision-service, decision-worker, result-service]
+    consumers: [result-service, notification-service]
+    message_types:
+      - type: result-ready
+        payload_schema: result-ready-payload
+      - type: result-exported
+        payload_schema: result-exported-payload
+    consumer_settings:
+      max_retries: 5
+      backoff: linear
+      max_backoff_seconds: 60
+      dead_letter_queue: result-dlq
+
+  - queue: audit-events
+    producers: [edge-api, intake-service, decision-service, billing-service, auth-service]
+    consumers: [audit-service]
+    message_types:
+      - type: audit-event
+        payload_schema: audit-event-payload
+    consumer_settings:
+      max_retries: 10
+      backoff: exponential
+      max_backoff_seconds: 600
+      dead_letter_queue: audit-dlq
+
+  - queue: notification-events
+    producers: [result-service, audit-service]
+    consumers: [notification-service]
+    message_types:
+      - type: email-required
+        payload_schema: email-required-payload
+      - type: webhook-required
+        payload_schema: webhook-required-payload
+    consumer_settings:
+      max_retries: 5
+      backoff: exponential
+      max_backoff_seconds: 300
+      dead_letter_queue: notification-dlq
+
+  - queue: billing-events
+    producers: [billing-service]
+    consumers: [notification-service]
+    message_types:
+      - type: billing-alert
+        payload_schema: billing-alert-payload
+    consumer_settings:
+      max_retries: 3
+      backoff: exponential
+      max_backoff_seconds: 60
+      dead_letter_queue: billing-dlq
+
+  - queue: stripe-webhooks
+    producers: [stripe]
+    consumers: [billing-service]
+    message_types:
+      - type: payment-succeeded
+      - type: payment-failed
+      - type: subscription-updated
+      - type: subscription-cancelled
+    consumer_settings:
+      max_retries: 5
+      backoff: exponential
+      max_backoff_seconds: 300
+      dead_letter_queue: stripe-dlq

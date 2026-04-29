@@ -1,0 +1,99 @@
+version: 1
+status: active
+owner: security-authority
+mode: governance_first_bootstrap
+deployability: not_deployable_to_product_runtime
+authority_inputs:
+  - governance/security/classification/DATA_CLASSIFICATION_MATRIX.yaml
+enforced_by:
+  - governance/dev-agent/DEV_AGENT_OUTPUT_POLICY.md
+  - governance/dev-agent/DEV_AGENT_BOUNDARY_RULES.md
+
+ip_protection:
+
+  protected_ip_assets:
+    - asset: packages/engine-core/v2_lane_model
+      protection_level: L4
+      reason: Core lane model IP — competitive advantage
+      export_controls: |
+        Only projected outputs leave the engine core.
+        No raw lane model data may be exported via API.
+        No lane model internals may be logged.
+
+    - asset: packages/ontology
+      protection_level: L4
+      reason: KPI/family/lane definitions — core domain model
+      export_controls: |
+        Only canonical API responses leave ontology.
+        No internal rule engine state exported.
+
+    - asset: packages/audit-core/hash-chain
+      protection_level: L4
+      reason: Audit integrity mechanism — must remain verifiable
+      export_controls: |
+        Hash chain verification runs service-side only.
+        Only verification results (pass/fail) may be returned.
+
+    - asset: packages/engine-core/replay
+      protection_level: L4
+      reason: Replay logic — core platform capability
+      export_controls: |
+        Replay inputs are member-auditable.
+        Replay execution is service-side only.
+
+    - asset: packages/billing-core/entitlements
+      protection_level: L4
+      reason: Entitlement logic — billing IP
+      export_controls: |
+        Entitlement checks run service-side only.
+        Only boolean/quantity results returned.
+
+  protection_mechanisms:
+    - mechanism: No engine-core imports from apps
+      applies_to: apps/**
+      enforcement: import boundary rules
+
+    - mechanism: No engine-core exports via edge-api
+      applies_to: services/edge-api/**
+      enforcement: routing rules
+
+    - mechanism: No ontology internals in result projections
+      applies_to: packages/results-core/**
+      enforcement: projection rules
+
+    - mechanism: No audit hash algorithm details in API
+      applies_to: services/audit-service/**
+      enforcement: output gate
+
+    - mechanism: No replay algorithm exposed via API
+      applies_to: services/decision-service/**
+      enforcement: output gate
+
+  development_time_protection:
+    - asset: Governance documents
+      protection_level: L4
+      reason: Governance IP — internal structure and rules
+      distribution: internal only
+
+    - asset: Dev-agent constitutions and rules
+      protection_level: L4
+      reason: Development methodology IP
+      distribution: internal + authorized agents only
+
+    - asset: Architecture decision records
+      protection_level: L3
+      reason: Internal reasoning — not customer facing
+      distribution: internal
+
+anti-reverse_engineering:
+  - rule: Engine core may not serialize internal state to JSON for external consumption
+    applies_to: packages/engine-core/**
+    reason: Prevents state extraction attacks
+
+  - rule: Ontology may not expose formula intermediate values
+    applies_to: packages/ontology/**
+    reason: Formulas are IP — only final results exposed
+
+  - rule: Audit core may not expose hash chain next-key prediction
+    applies_to: packages/audit-core/**
+    reason: Prevents hash chain manipulation

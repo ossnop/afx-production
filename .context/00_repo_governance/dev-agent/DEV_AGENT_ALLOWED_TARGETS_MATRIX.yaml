@@ -1,0 +1,113 @@
+version: 1
+status: active
+owner: dev-agent-stewards
+mode: governance_first_bootstrap
+deployability: not_deployable_to_product_runtime
+authority_inputs:
+  - governance/dev-agent/DEV_AGENT_BOUNDARY_RULES.md
+enforced_by:
+  - scripts/dev-agent/runtime/dev_agent_guard.py
+  - scripts/dev-agent/runtime/dev_agent_schema_validator.py
+
+allowed_targets:
+
+  read:
+    - path: "*"
+      description: May read any file in repo
+      forbidden_patterns:
+        - "*.env"
+        - "*secret*"
+        - "*credential*"
+        - "infra/secrets/**"
+
+  write:
+    allowed_paths:
+      - path: "governance/**"
+        requires_approval: true
+        approval_scope: dev-agent-stewards
+        frontmatter_required: true
+        binding_status_required: true
+
+      - path: "scripts/**"
+        requires_approval: false
+        frontmatter_required: false
+        binding_status_required: false
+
+      - path: "tests/**"
+        requires_approval: false
+        frontmatter_required: false
+        binding_status_required: false
+
+      - path: "docs/**"
+        requires_approval: false
+        frontmatter_required: false
+        binding_status_required: false
+
+      - path: "apps/**"
+        requires_approval: true
+        approval_scope: architecture-authority
+        requires_context: true
+        context_requirement: "must load SAAS_ENTERPRISE_STRUCTURE and relevant domain architecture"
+
+      - path: "services/**"
+        requires_approval: true
+        approval_scope: architecture-authority
+        requires_context: true
+        context_requirement: "must load relevant service architecture and contracts"
+
+      - path: "packages/**"
+        requires_approval: true
+        approval_scope: architecture-authority
+        requires_context: true
+        context_requirement: "must load package contracts and import boundary rules"
+
+      - path: "infra/**"
+        requires_approval: true
+        approval_scope: infra-team
+        frontmatter_required: false
+        binding_status_required: false
+
+      - path: ".github/workflows/**"
+        requires_approval: true
+        approval_scope: cicd-stewards
+        frontmatter_required: false
+        binding_status_required: false
+
+    forbidden_paths:
+      - pattern: "infra/secrets/**"
+        reason: Production secrets never accessible to dev-agent
+
+      - pattern: "*.env"
+        reason: Environment files never created by dev-agent
+
+      - pattern: "*secret*"
+        reason: No files with secret in name
+
+      - pattern: "*credential*"
+        reason: No files with credential in name
+
+      - pattern: "observability/**"
+        reason: Not in allowed scope for this bootstrap phase
+
+  modify_governance_constraints:
+    description: Dev-agent may not modify its own governance files without explicit approval
+    forbidden_operations:
+      - edit governance/dev-agent/CONSTITUTION.md
+      - edit governance/dev-agent/BOUNDARY_RULES.md
+      - edit governance/dev-agent/TOOL_PERMISSION_MATRIX.yaml
+      - edit governance/dev-agent/CHANGE_CONTROL.md
+    requires: dev-agent-stewards approval
+
+  execute_commands:
+    allowed:
+      - git status, git diff, git log, git branch
+      - npm install, pnpm install
+      - mkdir, ls, cat, echo, head, tail
+      - node --version, python --version, pip --version
+
+    forbidden:
+      - git push, git force-push
+      - npm publish, pnpm publish
+      - curl, wget (except documentation)
+      - rm -rf (without confirmation)
+      - Any production deployment command

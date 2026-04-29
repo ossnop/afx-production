@@ -1,0 +1,92 @@
+version: 1
+status: active
+owner: product-authority
+mode: governance_first_bootstrap
+deployability: not_deployable_to_product_runtime
+authority_inputs:
+  - governance/product/BILLING_GATES.md
+enforced_by:
+  - packages/billing-core/entitlements/**
+  - services/billing-service/**
+
+plans:
+  - plan: starter
+    display_name: Starter
+    monthly_price_usd: 0
+    annual_price_usd: 0
+    features:
+      workspaces: 1
+      members_per_workspace: 3
+      storage_gb: 5
+      runs_per_month: 100
+      api_access: false
+      sso: false
+      custom_branding: false
+      audit_log_days: 7
+      support_tier: community
+
+  - plan: professional
+    display_name: Professional
+    monthly_price_usd: 99
+    annual_price_usd: 79
+    features:
+      workspaces: 5
+      members_per_workspace: 20
+      storage_gb: 100
+      runs_per_month: 5000
+      api_access: true
+      sso: false
+      custom_branding: false
+      audit_log_days: 90
+      support_tier: email
+
+  - plan: enterprise
+    display_name: Enterprise
+    monthly_price_usd: 499
+    annual_price_usd: 399
+    features:
+      workspaces: unlimited
+      members_per_workspace: unlimited
+      storage_gb: 1000
+      runs_per_month: unlimited
+      api_access: true
+      sso: true
+      custom_branding: true
+      audit_log_days: 2555
+      support_tier: dedicated
+
+overages:
+  - resource: storage
+    unit: GB
+    price_per_unit: 0.10
+    soft_limit_action: notify
+    hard_limit_action: block
+
+  - resource: runs
+    unit: run
+    price_per_unit: 0.01
+    soft_limit_action: notify
+    hard_limit_action: block
+
+  - resource: members
+    unit: member
+    price_per_unit: 5.00
+    soft_limit_action: notify
+    hard_limit_action: block
+
+limit_enforcement:
+  - rule: Block new runs when monthly run limit reached
+    applies_to: all plans
+    enforcement: billing-service before dispatch
+
+  - rule: Block new uploads when storage limit reached
+    applies_to: all plans
+    enforcement: intake-service before file acceptance
+
+  - rule: Notify workspace owner at 80% of any limit
+    applies_to: all plans
+    enforcement: billing-service daily check
+
+  - rule: SSO available only on enterprise
+    applies_to: all plans
+    enforcement: billing-service entitlement check

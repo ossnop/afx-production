@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dev Agent Tool Call",
+  "description": "Schema for a tool call made during dev-agent execution",
+  "x-mode": "governance_first_bootstrap",
+  "x-deployability": "not_deployable_to_product_runtime",
+  "x-owner": "dev-agent-stewards",
+  "x-authority-inputs": [
+    "governance/dev-agent/DEV_AGENT_TOOL_PERMISSION_MATRIX.yaml",
+    "governance/dev-agent/DEV_AGENT_BOUNDARY_RULES.md"
+  ],
+  "x-enforced-by": [
+    "scripts/dev-agent/runtime/dev_agent_guard.py",
+    "scripts/dev-agent/audit/dev_agent_audit_logger.py"
+  ],
+  "type": "object",
+  "required": ["call_id", "tool_name", "invoked_at"],
+  "properties": {
+    "call_id": {
+      "type": "string",
+      "description": "Unique identifier for this tool call",
+      "pattern": "^call_[a-z0-9]+$"
+    },
+    "task_id": {
+      "type": "string",
+      "description": "Associated task ID"
+    },
+    "tool_name": {
+      "type": "string",
+      "description": "Name of the tool invoked",
+      "enum": [
+        "Read",
+        "Write",
+        "Edit",
+        "Glob",
+        "Grep",
+        "Bash",
+        "TodoWrite",
+        "Agent",
+        "AskUserQuestion",
+        "ExitPlanMode"
+      ]
+    },
+    "target": {
+      "type": "string",
+      "description": "Target file path or resource"
+    },
+    "invoked_at": {
+      "type": "string",
+      "description": "ISO8601 timestamp when tool was invoked",
+      "format": "date-time"
+    },
+    "completed_at": {
+      "type": "string",
+      "description": "ISO8601 timestamp when tool completed",
+      "format": "date-time"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["success", "failed", "blocked", "pending"]
+    },
+    "blocked_reason": {
+      "type": "string",
+      "description": "If blocked, why"
+    },
+    "boundary_check_passed": {
+      "type": "boolean",
+      "description": "Whether boundary rules were checked"
+    },
+    "failure_code": {
+      "type": "string",
+      "description": "Failure code if failed"
+    },
+    "result_size": {
+      "type": "integer",
+      "description": "Size of result in tokens (approximate)"
+    }
+  }
+}

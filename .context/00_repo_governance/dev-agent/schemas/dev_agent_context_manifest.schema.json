@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dev Agent Context Manifest",
+  "description": "Schema for a context manifest tracking loaded context for a task",
+  "x-mode": "governance_first_bootstrap",
+  "x-deployability": "not_deployable_to_product_runtime",
+  "x-owner": "dev-agent-stewards",
+  "x-authority-inputs": [
+    "governance/dev-agent/DEV_AGENT_CONTEXT_LOADING_RULES.md",
+    "governance/dev-agent/DEV_AGENT_CONTEXT_BUDGET_RULES.md"
+  ],
+  "x-enforced-by": [
+    "scripts/dev-agent/runtime/dev_agent_context_loader.py",
+    "scripts/verification/dev-agent/verify_dev_agent_contracts.py"
+  ],
+  "type": "object",
+  "required": ["manifest_id", "task_id", "created_at", "entries"],
+  "properties": {
+    "manifest_id": {
+      "type": "string",
+      "description": "Unique identifier for this context manifest",
+      "pattern": "^ctx_[a-z0-9]+$"
+    },
+    "task_id": {
+      "type": "string",
+      "description": "Associated task ID"
+    },
+    "created_at": {
+      "type": "string",
+      "description": "ISO8601 timestamp when manifest was created",
+      "format": "date-time"
+    },
+    "total_tokens": {
+      "type": "integer",
+      "description": "Total token count of all entries"
+    },
+    "budget_limit": {
+      "type": "integer",
+      "description": "Budget limit for this task type"
+    },
+    "entries": {
+      "type": "array",
+      "description": "Context entries in this manifest",
+      "items": {
+        "type": "object",
+        "required": ["entry_type", "source", "tokens"],
+        "properties": {
+          "entry_type": {
+            "type": "string",
+            "enum": [
+              "task_description",
+              "governance",
+              "source_file",
+              "memory",
+              "skill",
+              "tool_definition"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "description": "Source path or identifier"
+          },
+          "tokens": {
+            "type": "integer",
+            "description": "Token count for this entry"
+          },
+          "loaded_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "pruned": {
+            "type": "boolean",
+            "description": "Whether this entry was pruned"
+          }
+        }
+      }
+    },
+    "degradation_tier": {
+      "type": "integer",
+      "description": "Current degradation tier (0=none, 1=soft, 2=moderate, 3=hard)",
+      "minimum": 0,
+      "maximum": 3
+    }
+  }
+}

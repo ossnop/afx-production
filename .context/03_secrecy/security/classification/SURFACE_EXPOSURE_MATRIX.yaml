@@ -1,0 +1,101 @@
+version: 1
+status: active
+owner: security-authority
+mode: governance_first_bootstrap
+deployability: not_deployable_to_product_runtime
+authority_inputs:
+  - governance/security/classification/DATA_CLASSIFICATION_MATRIX.yaml
+  - governance/architecture/DOMAIN_INTERACTION_MATRIX.yaml
+enforced_by:
+  - governance/cloudflare/WAF_POLICY.md
+  - governance/cloudflare/ZERO_TRUST_SURFACE_MATRIX.yaml
+
+surface_exposure:
+
+  public_endpoints:
+    - surface: apps/public-web/*
+      classification: L0
+      authentication: none
+      rate_limit: standard
+      waf_profile: public
+
+    - surface: services/edge-api/health
+      classification: L0
+      authentication: none
+      rate_limit: none
+      waf_profile: public
+
+  authenticated_member_endpoints:
+    - surface: apps/member-app/*
+      classification: L1
+      authentication: session-cookie
+      rate_limit: standard
+      waf_profile: authenticated
+
+    - surface: services/edge-api/member/*
+      classification: L1
+      authentication: session-cookie
+      rate_limit: standard
+      waf_profile: authenticated
+
+  customer_data_endpoints:
+    - surface: services/edge-api/member/workspaces/*
+      classification: L2
+      authentication: session-cookie + workspace-membership
+      rate_limit: reduced
+      waf_profile: strict
+
+    - surface: services/edge-api/member/uploads/*
+      classification: L2
+      authentication: session-cookie + workspace-membership
+      rate_limit: reduced
+      waf_profile: strict
+
+    - surface: services/edge-api/member/results/*
+      classification: L2
+      authentication: session-cookie + workspace-membership
+      rate_limit: reduced
+      waf_profile: strict
+
+  admin_endpoints:
+    - surface: apps/admin-web/*
+      classification: L2
+      authentication: session-cookie + elevated-role
+      rate_limit: strict
+      waf_profile: strict
+
+    - surface: services/edge-api/admin/*
+      classification: L2
+      authentication: session-cookie + elevated-role
+      rate_limit: strict
+      waf_profile: strict
+
+  internal_service_endpoints:
+    - surface: services/*/internal/*
+      classification: L3
+      authentication: service-token
+      rate_limit: none (service-tier)
+      waf_profile: internal-only
+
+    - surface: services/*/health
+      classification: L3
+      authentication: service-token
+      rate_limit: none
+      waf_profile: bypass
+
+forbidden_exposure:
+  - description: No service internal endpoint exposed to public internet
+    reason: Zero-trust — internal services are not reachable from outside Cloudflare
+    enforced_by: Cloudflare Access policy
+
+  - description: No L2+ data in URL query parameters
+    reason: Query params are logged and exposed in transit
+    enforced_by: WAF policy + edge-api validation
+
+  - description: No L5 secrets in any endpoint response
+    reason: Secrets never leave service boundary
+    enforced_by: output gate policy
+
+  - description: No engine core logic callable via any API
+    reason: Engine core is L4 — not directly accessible
+    enforced_by: edge-api routing rules

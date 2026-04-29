@@ -1,0 +1,90 @@
+version: 1
+status: active
+owner: product-authority
+mode: governance_first_bootstrap
+deployability: not_deployable_to_product_runtime
+authority_inputs:
+  - governance/product/PLAN_LIMITS.yaml
+enforced_by:
+  - packages/billing-core/entitlements/**
+  - services/billing-service/**
+  - services/edge-api/**
+
+feature_exposure:
+  - feature: api_access
+    plans: [professional, enterprise]
+    exposed_in: member-app-settings, api-key-management
+    hidden_in: [starter]
+
+  - feature: sso
+    plans: [enterprise]
+    exposed_in: admin-web-workspace-settings, admin-web-identity
+    hidden_in: [starter, professional]
+
+  - feature: custom_branding
+    plans: [enterprise]
+    exposed_in: member-app-settings, result-exports
+    hidden_in: [starter, professional]
+
+  - feature: audit_log_days_7
+    plans: [starter]
+    exposed_in: audit-tab
+
+  - feature: audit_log_days_90
+    plans: [professional]
+    exposed_in: audit-tab
+
+  - feature: audit_log_days_2555
+    plans: [enterprise]
+    exposed_in: audit-tab
+
+  - feature: unlimited_workspaces
+    plans: [enterprise]
+    hidden_in: [starter, professional]
+
+  - feature: dedicated_support
+    plans: [enterprise]
+    exposed_in: support-page
+
+feature_gates:
+  - gate: enable_api_access
+    condition: plan in [professional, enterprise]
+    default: false
+
+  - gate: enable_sso
+    condition: plan == enterprise
+    default: false
+
+  - gate: enable_custom_branding
+    condition: plan == enterprise
+    default: false
+
+  - gate: allow_unlimited_workspaces
+    condition: plan == enterprise
+    default: false
+
+  - gate: extended_audit_retention
+    condition: plan in [professional, enterprise]
+    default: false
+
+  - gate: reduced_rate_limits
+    condition: plan == enterprise
+    default: false
+
+beta_features:
+  - feature: advanced_ontology_editor
+    exposure: beta_flag
+    plans: [professional, enterprise]
+    max_enrollment: 50 workspaces
+    requires_opt_in: true
+
+  - feature: replay_api
+    exposure: beta_flag
+    plans: [enterprise]
+    max_enrollment: 20 workspaces
+    requires_opt_in: true
+
+forbidden_features:
+  - feature: customer_ai_runtime
+    reason: AI runtime not authorized in product — development-time only
+    plans: []  # Not available to any plan

@@ -1,0 +1,101 @@
+version: 1
+status: active
+owner: dev-agent-stewards
+mode: governance_first_bootstrap
+deployability: not_deployable_to_product_runtime
+authority_inputs:
+  - governance/dev-agent/DEV_AGENT_CONSTITUTION.md
+enforced_by:
+  - governance/dev-agent/DEV_AGENT_BOUNDARY_RULES.md
+  - scripts/dev-agent/runtime/dev_agent_guard.py
+
+tool_permissions:
+
+  allowed_tools:
+    - tool: Read
+      scope: any file under repo root
+      conditions: null
+
+    - tool: Write
+      scope: |
+        governance/**, scripts/**, tests/**, docs/**, apps/**, services/**,
+        packages/**, infra/**, .github/**, root files
+      conditions: |
+        - Must not write to forbidden paths
+        - Must follow template requirements
+        - Must include frontmatter in governance files
+
+    - tool: Edit
+      scope: same as Write
+      conditions: |
+        - Must not modify forbidden sections
+        - Must preserve frontmatter in governance files
+
+    - tool: Glob
+      scope: repo root
+      conditions: null
+
+    - tool: Grep
+      scope: repo root
+      conditions: null
+
+    - tool: Bash
+      scope: |
+        git, npm, pnpm, node, python, pip, mkdir, ls, cat, echo
+      conditions: |
+        - No destructive commands (rm -rf, etc.)
+        - No credential exposure
+        - No deployment commands
+        - No production system access
+
+    - tool: TodoWrite
+      scope: tracking dev-agent tasks
+      conditions: null
+
+    - tool: Agent
+      scope: specialized subagents for research/exploration
+      conditions: |
+        - Must not pass credentials to subagent
+        - Must follow same boundary rules
+
+  forbidden_tools:
+    - tool: null
+      reason: All tools not in allowed list are forbidden
+      enforcement: dev_agent_guard.py
+
+  tool_specific_constraints:
+    Bash:
+      - description: No git commands that modify remotes or force push
+        forbidden: [git push --force, git remote remove, git config]
+      - description: No npm/pnpm publish to public registries
+        forbidden: [npm publish, pnpm publish]
+      - description: No curl/wget to external APIs (except for documentation)
+        forbidden: [curl, wget]
+
+    Write/Edit:
+      - description: No creation of secret files or env files
+        forbidden_patterns: [*.env, *secret*, *credential*]
+      - description: No creation of deployable runtime in governance/scripts/tests scope
+        forbidden: runtime code in governance-dev-agent paths
+      - description: Governance files must have frontmatter
+        required: title, status, mode, deployability, owner, purpose, authoritative_inputs, enforced_by, change_requires
+
+    Read:
+      - description: May read any source file in repo
+      - description: May not read secrets or credentials files
+        forbidden_patterns: [*.env, *secret*, *credential*, infra/secrets/**]
+
+boundary_enforcement:
+  - layer: dev_agent_guard.py
+    checks:
+      - tool name against allowed list
+      - target path against forbidden patterns
+      - operation against scope constraints
+    failure_action: fail_closed
+
+  - layer: output_gate
+    checks:
+      - no L5 data in outputs
+      - no credentials in outputs
+      - no production endpoints in outputs
+    failure_action: redact_and_warn

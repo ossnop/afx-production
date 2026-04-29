@@ -1,0 +1,106 @@
+version: 1
+status: active
+owner: security-authority
+mode: governance_first_bootstrap
+deployability: not_deployable_to_product_runtime
+authority_inputs:
+  - governance/architecture/PLATFORM_BOUNDARY_AND_OWNERSHIP_MATRIX.md
+enforced_by:
+  - governance/dev-agent/DEV_AGENT_BOUNDARY_RULES.md
+  - governance/dev-agent/DEV_AGENT_TOOL_PERMISSION_MATRIX.yaml
+
+data_classification:
+  levels:
+    - level: L0
+      name: Public
+      description: Information intended for public consumption with no restrictions
+      examples:
+        - Public marketing content
+        - Documentation
+        - Open source code
+      distribution: anyone
+      encryption_at_rest: not required
+      encryption_in_transit: recommended
+      retention: indefinite
+
+    - level: L1
+      name: Authenticated Product
+      description: Information accessible to authenticated product users with basic access
+      examples:
+        - Member app UI code
+        - Member-facing API responses (own data)
+        - Public pricing
+      distribution: authenticated users
+      encryption_at_rest: required
+      encryption_in_transit: required
+      retention: account lifetime
+
+    - level: L2
+      name: Customer Confidential
+      description: Information created by or about customers that must not be exposed
+      examples:
+        - Member workspace data
+        - Uploaded files and manifests
+        - Decision results and reports
+        - Billing records
+        - Audit logs
+      distribution: service-side only
+      encryption_at_rest: required
+      encryption_in_transit: required
+      retention: regulatory minimum + 7 years
+
+    - level: L3
+      name: Platform Internal
+      description: Internal platform information not visible to customers
+      examples:
+        - Service configuration
+        - Internal service names
+        - Observability data
+        - Deployment configuration
+        - Service-to-service contracts
+      distribution: internal services only
+      encryption_at_rest: required
+      encryption_in_transit: required (mtls)
+      retention: 90 days rolling
+
+    - level: L4
+      name: Protected IP
+      description: Core platform intellectual property requiring strict access control
+      examples:
+        - Engine ontology definitions
+        - Engine core execution logic
+        - Audit core schemas
+        - Billing core entitlement logic
+        - Replay algorithms
+        - Security core classification rules
+      distribution: no external exposure
+      encryption_at_rest: required
+      encryption_in_transit: required (mtls + additional validation)
+      retention: indefinite
+
+    - level: L5
+      name: Secrets
+      description: Credentials, keys, tokens, and any value that grants access
+      examples:
+        - Cloudflare API tokens
+        - GitHub tokens
+        - Database connection strings
+        - OAuth client secrets
+        - Signing keys
+        - Session secrets
+      distribution: zero distribution — service-side only
+      encryption_at_rest: required (encrypted at rest + additional controls)
+      encryption_in_transit: required (encrypted + no logging)
+      retention: rotation-based (max 90 days for keys)
+
+classification_enforcement:
+  - rule: L0 information may be in public repositories
+    applies_to: docs, README
+  - rule: L1 and above must not be committed to git
+    applies_to: all source
+  - rule: L2 and above must use Cloudflare secrets binding, never env files
+    applies_to: services
+  - rule: L4 code must not export raw data — only projections
+    applies_to: packages/engine-core, packages/audit-core
+  - rule: L5 secrets must never appear in logs, error messages, or responses
+    applies_to: all services

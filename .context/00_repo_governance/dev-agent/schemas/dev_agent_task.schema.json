@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dev Agent Task",
+  "description": "Schema for a development agent task",
+  "x-mode": "governance_first_bootstrap",
+  "x-deployability": "not_deployable_to_product_runtime",
+  "x-owner": "dev-agent-stewards",
+  "x-authority-inputs": [
+    "governance/dev-agent/DEV_AGENT_TASK_TYPES.md",
+    "governance/dev-agent/DEV_AGENT_CONSTITUTION.md"
+  ],
+  "x-enforced-by": [
+    "scripts/dev-agent/runtime/dev_agent_router.py",
+    "scripts/dev-agent/runtime/dev_agent_schema_validator.py",
+    "scripts/verification/dev-agent/verify_dev_agent_contracts.py"
+  ],
+  "type": "object",
+  "required": ["task_id", "task_type", "description", "created_at"],
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "description": "Unique identifier for this task",
+      "pattern": "^task_[a-z0-9]+$"
+    },
+    "task_type": {
+      "type": "string",
+      "description": "Classification of task type",
+      "enum": [
+        "T1-governance-authoring",
+        "T2-code-scaffolding",
+        "T3-feature-implementation",
+        "T4-testing",
+        "T5-code-review",
+        "T6-documentation",
+        "T7-refactoring",
+        "T-FORBIDDEN-1",
+        "T-FORBIDDEN-2",
+        "T-FORBIDDEN-3",
+        "T-FORBIDDEN-4"
+      ]
+    },
+    "description": {
+      "type": "string",
+      "description": "Natural language description of the task",
+      "minLength": 10,
+      "maxLength": 2000
+    },
+    "created_at": {
+      "type": "string",
+      "description": "ISO8601 timestamp when task was created",
+      "format": "date-time"
+    },
+    "created_by": {
+      "type": "string",
+      "description": "User ID or identifier who created this task"
+    },
+    "active_skills": {
+      "type": "array",
+      "description": "Skills activated for this task",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "target_paths": {
+      "type": "array",
+      "description": "File paths this task will operate on",
+      "items": {
+        "type": "string"
+      }
+    },
+    "approval_required": {
+      "type": "boolean",
+      "description": "Whether approval is required before execution"
+    },
+    "approvers": {
+      "type": "array",
+      "description": "Required approvers if approval is required",
+      "items": {
+        "type": "string"
+      }
+    },
+    "status": {
+      "type": "string",
+      "description": "Current status of the task",
+      "enum": ["pending", "approved", "in_progress", "completed", "failed", "blocked"]
+    }
+  }
+}

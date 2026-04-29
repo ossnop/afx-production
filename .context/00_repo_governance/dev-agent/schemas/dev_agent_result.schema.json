@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dev Agent Result",
+  "description": "Schema for a development agent task result",
+  "x-mode": "governance_first_bootstrap",
+  "x-deployability": "not_deployable_to_product_runtime",
+  "x-owner": "dev-agent-stewards",
+  "x-authority-inputs": [
+    "governance/dev-agent/DEV_AGENT_OUTPUT_POLICY.md",
+    "governance/dev-agent/DEV_AGENT_FAILURE_GRAMMAR.md"
+  ],
+  "x-enforced-by": [
+    "scripts/dev-agent/runtime/dev_agent_output_gate.py",
+    "scripts/dev-agent/runtime/dev_agent_schema_validator.py",
+    "scripts/verification/dev-agent/verify_dev_agent_contracts.py"
+  ],
+  "type": "object",
+  "required": ["task_id", "result_id", "status", "completed_at"],
+  "properties": {
+    "result_id": {
+      "type": "string",
+      "description": "Unique identifier for this result",
+      "pattern": "^result_[a-z0-9]+$"
+    },
+    "task_id": {
+      "type": "string",
+      "description": "Reference to the task this result is for"
+    },
+    "status": {
+      "type": "string",
+      "description": "Outcome status",
+      "enum": ["success", "partial", "failed", "blocked"]
+    },
+    "completed_at": {
+      "type": "string",
+      "description": "ISO8601 timestamp when task completed",
+      "format": "date-time"
+    },
+    "files_created": {
+      "type": "array",
+      "description": "Files created by this task",
+      "items": {
+        "type": "object",
+        "required": ["path", "frontmatter_valid"],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "frontmatter_valid": {
+            "type": "boolean"
+          },
+          "binding_status_attached": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "files_modified": {
+      "type": "array",
+      "description": "Files modified by this task",
+      "items": {
+        "type": "object",
+        "required": ["path"],
+        "properties": {
+          "path": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "failures": {
+      "type": "array",
+      "description": "Any failures that occurred",
+      "items": {
+        "type": "object",
+        "required": ["failure_code", "failure_message"],
+        "properties": {
+          "failure_code": {
+            "type": "string"
+          },
+          "failure_message": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["low", "medium", "high", "critical"]
+          }
+        }
+      }
+    },
+    "context_utilized": {
+      "type": "integer",
+      "description": "Token count of context used"
+    },
+    "governance_violations": {
+      "type": "array",
+      "description": "Any governance violations",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

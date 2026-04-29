@@ -1,0 +1,169 @@
+version: 1
+status: active
+owner: cloudflare-authority
+mode: governance_first_bootstrap
+deployability: not_deployable_to_product_runtime
+authority_inputs:
+  - governance/architecture/SAAS_ENTERPRISE_STRUCTURE.md
+  - governance/architecture/DOMAIN_INTERACTION_MATRIX.yaml
+enforced_by:
+  - infra/cloudflare/wrangler/**
+  - infra/cloudflare/bindings/**
+
+service_bindings:
+  - service: edge-api
+    worker: edge-api
+    pages_app: null
+    kv_namespaces: [sessions, rate-limits]
+    r2_buckets: []
+    durable_objects: []
+    queues_consumers: []
+    queues_producers: []
+    bindings:
+      - type: kv
+        name: SESSIONS
+        namespace: sessions
+      - type: kv
+        name: RATE_LIMITS
+        namespace: rate-limits
+
+  - service: auth-service
+    worker: auth-service
+    pages_app: null
+    kv_namespaces: [sessions]
+    r2_buckets: []
+    durable_objects: []
+    queues_consumers: []
+    queues_producers: []
+    bindings:
+      - type: kv
+        name: SESSIONS
+        namespace: sessions
+
+  - service: billing-service
+    worker: billing-service
+    pages_app: null
+    kv_namespaces: []
+    r2_buckets: []
+    durable_objects: []
+    queues_consumers: [stripe-webhooks]
+    queues_producers: [billing-events]
+    bindings:
+      - type: queue
+        name: STRIPE_WEBHOOKS
+        queue: stripe-webhooks
+      - type: queue
+        name: BILLING_EVENTS
+        queue: billing-events
+
+  - service: intake-service
+    worker: intake-service
+    pages_app: null
+    kv_namespaces: []
+    r2_buckets: [intake-files]
+    durable_objects: []
+    queues_consumers: [job-dispatched]
+    queues_producers: [intake-events, audit-events]
+    bindings:
+      - type: r2
+        name: INTAKE_FILES
+        bucket: intake-files
+      - type: queue
+        name: JOB_DISPATCHED
+        queue: job-dispatched
+      - type: queue
+        name: AUDIT_EVENTS
+        queue: audit-events
+
+  - service: decision-service
+    worker: decision-service
+    pages_app: null
+    kv_namespaces: []
+    r2_buckets: []
+    durable_objects: [decision-state]
+    queues_consumers: [job-dispatched]
+    queues_producers: [result-events, audit-events]
+    bindings:
+      - type: durable_object
+        name: DECISION_STATE
+        class: DecisionState
+      - type: queue
+        name: RESULT_EVENTS
+        queue: result-events
+
+  - service: decision-worker
+    worker: decision-worker
+    pages_app: null
+    kv_namespaces: []
+    r2_buckets: []
+    durable_objects: [decision-state]
+    queues_consumers: [job-dispatched]
+    queues_producers: [result-events]
+    bindings:
+      - type: durable_object
+        name: DECISION_STATE
+        class: DecisionState
+      - type: queue
+        name: JOB_DISPATCHED
+        queue: job-dispatched
+      - type: queue
+        name: RESULT_EVENTS
+        queue: result-events
+
+  - service: result-service
+    worker: result-service
+    pages_app: null
+    kv_namespaces: []
+    r2_buckets: [result-files]
+    durable_objects: []
+    queues_consumers: [result-events]
+    queues_producers: [notification-events]
+    bindings:
+      - type: r2
+        name: RESULT_FILES
+        bucket: result-files
+      - type: queue
+        name: RESULT_EVENTS
+        queue: result-events
+
+  - service: audit-service
+    worker: audit-service
+    pages_app: null
+    kv_namespaces: [audit-log]
+    r2_buckets: []
+    durable_objects: []
+    queues_consumers: [audit-events]
+    queues_producers: []
+    bindings:
+      - type: kv
+        name: AUDIT_LOG
+        namespace: audit-log
+
+  - service: notification-service
+    worker: notification-service
+    pages_app: null
+    kv_namespaces: []
+    r2_buckets: []
+    durable_objects: []
+    queues_consumers: [notification-events, billing-events]
+    queues_producers: []
+    bindings:
+      - type: queue
+        name: NOTIFICATION_EVENTS
+        queue: notification-events
+      - type: queue
+        name: BILLING_EVENTS
+        queue: billing-events
+
+  - service: scheduler-service
+    worker: scheduler-service
+    pages_app: null
+    kv_namespaces: []
+    r2_buckets: []
+    durable_objects: []
+    queues_consumers: []
+    queues_producers: [job-dispatched]
+    bindings:
+      - type: queue
+        name: JOB_DISPATCHED
+        queue: job-dispatched

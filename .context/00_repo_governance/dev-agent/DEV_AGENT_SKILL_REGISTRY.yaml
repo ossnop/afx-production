@@ -1,0 +1,90 @@
+version: 1
+status: active
+owner: dev-agent-stewards
+mode: governance_first_bootstrap
+deployability: not_deployable_to_product_runtime
+authority_inputs:
+  - governance/dev-agent/DEV_AGENT_CONSTITUTION.md
+enforced_by:
+  - governance/dev-agent/DEV_AGENT_SKILL_ACTIVATION_RULES.md
+  - scripts/dev-agent/runtime/dev_agent_router.py
+
+skills:
+  - skill: brainstorming
+    trigger: feature creation, component addition, behavior modification
+    activation: always_on
+    description: Explores user intent, requirements, and design before implementation
+    compact: true
+
+  - skill: systematic-debugging
+    trigger: bug report, test failure, unexpected behavior
+    activation: always_on
+    description: Structured debugging with hypothesis testing
+    compact: true
+
+  - skill: verification-before-completion
+    trigger: task completion, commit, pull request
+    activation: always_on
+    description: Requires running verification commands before claiming work is done
+    compact: true
+
+  - skill: test-driven-development
+    trigger: new feature, bug fix
+    activation: optional (requires explicit request)
+    description: Write tests before implementation
+    compact: false
+
+  - skill: frontend-design
+    trigger: web component, page, application UI request
+    activation: optional (requires explicit request)
+    description: Creates distinctive production-grade frontend interfaces
+    compact: false
+
+  - skill: code-review
+    trigger: pull request, code change review
+    activation: optional (requires explicit request)
+    description: Reviews code for bugs, logic errors, security
+    compact: false
+
+  - skill: writing-plans
+    trigger: multi-step implementation task
+    activation: optional (requires explicit request)
+    description: Creates written implementation plan before execution
+    compact: false
+
+  - skill: executing-plans
+    trigger: written implementation plan exists
+    activation: optional (requires explicit request)
+    description: Executes written plan in separate session with checkpoints
+    compact: false
+
+  - skill: feature-dev
+    trigger: new feature implementation
+    activation: optional (requires explicit request)
+    description: Guided feature development with codebase understanding
+    compact: false
+
+  - skill: cloudflare-deploy
+    trigger: deployment to Cloudflare requested
+    activation: optional (requires explicit request)
+    description: Deploys applications and infrastructure to Cloudflare
+    compact: false
+
+  - skill: vercel-deploy
+    trigger: deployment to Vercel requested
+    activation: optional (requires explicit request)
+    description: Deploys applications and websites to Vercel
+    compact: false
+
+skill_activation_rules:
+  - rule: brainstorming, systematic-debugging, verification-before-completion are always active
+    reason: Core governance disciplines — always required
+
+  - rule: optional skills require explicit user request
+    reason: User must intentionally request additional skill
+
+  - rule: skills are not stacked — one skill per task
+    exception: skill combo allowed for complex tasks
+
+  - rule: skill activation must be declared at task start
+    reason: Audit trail requires knowing which skill was used
