@@ -40,6 +40,22 @@ def check_no_tsconfig() -> list[str]:
     return errors
 
 
+def check_required_context_files() -> list[str]:
+    errors = []
+    required = [
+        "PRINCIPLES.md",
+        "PRINCIPLE_COVERAGE_MATRIX.md",
+        "SERVICE_PRINCIPLE_BINDING.md",
+        "CONTRACT_PRINCIPLE_BINDING.md",
+    ]
+    ctx_dir = os.path.join(REPO_ROOT, ".context")
+    for fname in required:
+        path = os.path.join(ctx_dir, fname)
+        if not os.path.exists(path):
+            errors.append(f"FAIL: Required context file missing: {fname}")
+    return errors
+
+
 def check_context_file_count() -> list[str]:
     errors = []
     ctx_dir = os.path.join(REPO_ROOT, ".context")
@@ -67,6 +83,7 @@ def main() -> int:
     all_errors.extend(check_no_typescript())
     all_errors.extend(check_no_package_json())
     all_errors.extend(check_no_tsconfig())
+    all_errors.extend(check_required_context_files())
     all_errors.extend(check_context_file_count())
     all_errors.extend(check_no_forbidden_folders())
     if all_errors:

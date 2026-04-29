@@ -13,6 +13,10 @@ created: 2026-04-30
 |---|---|---|---|
 | What is this repo? | Brain Index | [[00_BRAIN_INDEX]] | |
 | What is the overall architecture? | MOC Core | [[MOC_CORE]] | |
+| What are the operating principles? | Principles | `.context/PRINCIPLES.md` | |
+| Is a principle covered/implemented? | Coverage Matrix | `.context/PRINCIPLE_COVERAGE_MATRIX.md` | |
+| Which service binds to which principle? | Service Binding | `.context/SERVICE_PRINCIPLE_BINDING.md` | |
+| Which contract group binds to which principle? | Contract Binding | `.context/CONTRACT_PRINCIPLE_BINDING.md` | |
 | How does the S01–S10 pipeline work? | MOC Runtime | [[MOC_RUNTIME]] | |
 | What are the governance rules? | MOC Governance | [[MOC_GOVERNANCE]] | |
 | What was excluded from old repo? | MOC Archive | [[MOC_ARCHIVE]] | |
