@@ -1,0 +1,253 @@
+---
+id: agent-manifest
+title: "00 AGENT MANIFEST"
+type: core
+status: active_core
+secrecy: INTERNAL
+portable: true
+external_refs_allowed: false
+canonical_owner: false
+source_ids:
+  - USER-DIR-001
+related:
+  - 00_BOOT
+  - 00_INDEX
+  - 01_CORE/03_Agent_Reasoning_Protocol
+  - 02_ENGINE/01_Runtime_Stages
+  - 04_GOVERNANCE/02_Entitlement_Recovery_Gates
+  - 04_GOVERNANCE/03_Secrecy_Classification
+  - 05_PLATFORM/05_MCP_API_Access_Layer
+  - 90_META/00_Source_Inventory
+  - 90_META/08_Unresolved_Items
+---
+
+brain_schema_version: "1.0"
+brain_build_directive: "Build Lean Portable MarSci Agent Brain SSOT"
+manifest_timestamp: "2026-05-19"
+
+brain:
+  name: marsci_brain
+  portable: true
+  active_external_refs_allowed: false
+  archive_is_authority: false
+
+# Sections
+sections:
+  boot:
+    path: 00_BOOT.md
+    type: core
+    secrecy: INTERNAL
+  index:
+    path: 00_INDEX.md
+    type: core
+    secrecy: INTERNAL
+  install:
+    path: 00_INSTALL.md
+    type: core
+    secrecy: INTERNAL
+  core:
+    path: 01_CORE/
+    files:
+      - 01_Principles.md
+      - 02_Authority_And_Abstention.md
+      - 03_Agent_Reasoning_Protocol.md
+  engine:
+    path: 02_ENGINE/
+    files:
+      - 01_Runtime_Stages.md
+      - 02_Stage_Contracts.md
+      - 03_Diagnostic_Router.md
+  domain:
+    path: 03_DOMAIN/
+    files:
+      - 01_Lanes_KPI_AFX.md
+      - 02_Evidence_Uncertainty_Contradiction.md
+      - 03_Data_Readiness_Outcome_Truth.md
+      - 04_Derived_Diagnostic_Metrics.md
+  governance:
+    path: 04_GOVERNANCE/
+    files:
+      - 01_Claim_Exposure_Gates.md
+      - 02_Entitlement_Recovery_Gates.md
+      - 03_Secrecy_Classification.md
+      - 04_Forbidden_Drift.md
+  platform:
+    path: 05_PLATFORM/
+    files:
+      - 01_Website_App_Structure.md
+      - 02_Cloudflare_Runtime_Model.md
+      - 03_Service_Ownership.md
+      - 04_Route_To_Contract_Map.md
+      - 05_MCP_API_Access_Layer.md
+      - 06_Admin_UI_Operations.md
+      - 07_Stripe_Payment_Billing.md
+      - 08_Wrangler_Cloudflare_Deploy.md
+      - 09_Backend_Engine_Service.md
+  output:
+    path: 06_OUTPUT/
+    files:
+      - 01_Output_Projection.md
+      - 02_Public_Safe_Vocabulary.md
+  validation:
+    path: 07_VALIDATION/
+    files:
+      - 01_Validation_Gates.md
+      - 02_Completion_Proof_Rules.md
+      - 03_Decision_Simulation_Tests.md
+  meta:
+    path: 90_META/
+    policy: add_new_files_only_do_not_overwrite_existing
+  archive:
+    path: 99_ARCHIVE/
+    policy: do_not_overwrite_existing
+
+# Canonical stage model — S00 through S10
+stages:
+  S00: intake_capture
+  S01: normalize_validate
+  S02: kpi_construction
+  S03: lane_resolution
+  S04: signature_pattern_resolution
+  S05: rca_core
+  S06: regime_scenario_boundary
+  S07: policy_claim_readiness
+  S08A: cross_surface_reconciliation
+  S08B: signature_output
+  S09: governed_packaging_exposure_gate
+  S10: output_orchestration
+
+# Member tiers
+member_tiers:
+  Free:
+    recovery_windows: []
+    claim_ceiling: no_claim
+  Lite:
+    recovery_windows: [W3_30d_structural_fix]
+    claim_ceiling: bounded
+    intensity: low_intensity_only
+  Pro:
+    recovery_windows: [W1_24h_stabilize, W2_7_14d_repair_optimize, W3_30d_structural_fix]
+    claim_ceiling: bounded_or_full_when_supported
+  Govern:
+    recovery_windows: [W1_24h_stabilize, W2_7_14d_repair_optimize, W3_30d_structural_fix]
+    claim_ceiling: full_when_supported_else_bounded
+
+# Secrecy classes
+secrecy_classes:
+  - PUBLIC
+  - MEMBER
+  - ADMIN
+  - INTERNAL
+  - PROTECTED
+  - SECRET
+
+# Output layers
+output_layers:
+  O1_member_safe: member-facing safe output
+  O2_review_safe: internal-review-safe output
+  O3_internal: internal-only output
+
+# Forbidden drift policy — see 04_GOVERNANCE/04_Forbidden_Drift.md for
+# the sole authoritative table of forbidden terms and approved replacements.
+# No forbidden terms may appear in active runtime files except there.
+forbidden_drift_policy: "04_GOVERNANCE/04_Forbidden_Drift"
+
+# Brain integrity rules
+integrity_rules:
+  - id: no_guessing
+    description: "Mark missing sources as unresolved in 90_META/08_Unresolved_Items.md"
+  - id: max_file_length
+    description: "Max 250 lines per active file"
+  - id: source_ids_required
+    description: "Every active file must have non-empty source_ids"
+  - id: local_links_only
+    description: "All wikilinks must be local Obsidian [[path]] format"
+  - id: no_secrets
+    description: "No secrets, credentials, or keys in active files"
+  - id: forbidden_terms_isolated
+    description: "Forbidden terms only in 04_GOVERNANCE/04_Forbidden_Drift.md, 90_META/, 99_ARCHIVE/"
+
+# Reasoning protocol order
+reasoning_order:
+  - observe
+  - qualify
+  - map
+  - hypothesize
+  - test
+  - select_abstain
+  - bound
+  - gate
+  - project
+
+# Decision coverage
+decision_coverage_map: 90_META/09_Decision_Coverage_Map.md
+source_inventory: 90_META/00_Source_Inventory.md
+unresolved_tracker: 90_META/08_Unresolved_Items.md
+
+# Admin UI
+admin_ui:
+  required_files:
+    - 05_PLATFORM/06_Admin_UI_Operations
+    - 05_PLATFORM/01_Website_App_Structure
+    - 05_PLATFORM/03_Service_Ownership
+    - 05_PLATFORM/04_Route_To_Contract_Map
+    - 04_GOVERNANCE/03_Secrecy_Classification
+  decision_questions:
+    - can_admin_view_web_performance
+    - can_admin_track_source_journey
+    - can_admin_view_partial_form_events
+    - can_admin_view_revenue_linkage
+    - can_admin_view_crm_customer
+    - can_admin_manage_discount
+    - can_admin_generate_coupon_batch
+    - can_admin_send_notification
+    - can_admin_publish_announcement
+    - can_admin_view_feedback_contact
+    - can_admin_initiate_fix
+    - what_audit_event_is_required
+
+# Runtime Language Decision
+runtime_language_decision:
+  diagnostic_engine:
+    language: Python 3
+    owns: [KPI_formula_truth, baseline_construction, S00_to_S10_pipeline_execution, lane_resolution, signature_pattern_resolution, RCA_core, evidence_panel, contradiction_register, uncertainty_state, claim_readiness_result, recovery_eligibility_result, result_artifact_generation]
+  cloudflare_gateway:
+    language: TypeScript
+    owns: [HTTP_entrypoint, API_route_entry, MCP_route_entry, auth_session_check, role_scope_gate, tier_entitlement_gate, request_schema_validation, rate_limit, Stripe_webhook_ingress_if_used, engine_job_submission, result_artifact_read, output_projection, audit_envelope]
+  frontend:
+    language: TypeScript
+    owns: [public_web, member_app, admin_ui, forms, dashboards, route_views]
+  validation_tooling:
+    language: Python 3
+    owns: [brain_validation, Obsidian_link_audit, frontmatter_scan, forbidden_drift_scan, fixture_validation, regression_report]
+  does_not_own_runtime_truth:
+    - TypeScript_gateway_fabricates_diagnosis
+    - frontend_computes_diagnosis
+    - API_route_expands_claim_posture
+    - MCP_tool_returns_diagnosis_without_result_artifact
+    - duplicate_diagnostic_logic_in_TypeScript_and_Python
+
+# Abstention states
+abstention_states:
+  - unresolved
+  - missing_source
+  - evidence_insufficient
+  - requires_additional_evidence
+  - no_claim
+  - internal_only
+  - blocked
+  - entitlement_locked
+
+# Forbidden completion claims
+forbidden_completion_claims:
+  - implementation-ready
+  - runtime-ready
+  - deployed
+  - production-ready
+  - CI-passed
+  - customer-ready
+  - Cloudflare deployed
+  - website routes live
+  - workers implemented
+  - MCP server live
+  - API route live
